@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Raspadinha Açaí</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #4B0082;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      color: #FFD700;
+    }
+    #scratchCanvas {
+      margin-top: 20px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .prize {
+      margin-top: 20px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #FFD700;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎉 Raspadinha Açaí 🎉</h1>
+  <p>Raspe a área cinza para descobrir seu prêmio!</p>
+  <canvas id="scratchCanvas" width="300" height="150"></canvas>
+  <div id="result" class="prize"></div>
+
+  <script>
+    const canvas = document.getElementById("scratchCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // Verifica se já raspou
+    let alreadyScratched = localStorage.getItem("alreadyScratched");
+
+    let prizeText = "🎉 Parabéns! Você acaba de ser premiado com um Açaí 400ml!";
+
+    if (alreadyScratched === "true") {
+      // Caso já tenha raspado antes
+      ctx.fillStyle = "#4B0082";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#FFD700";
+      ctx.font = "20px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("Você já raspou sua raspadinha!", canvas.width / 2, canvas.height / 2);
+      canvas.style.pointerEvents = "none";
+      document.getElementById("result").innerText = "Você já usou sua raspadinha!";
+    } else {
+      // Mostra o prêmio
+      ctx.fillStyle = "#4B0082";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#FFD700";
+      ctx.font = "20px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText(prizeText, canvas.width / 2, canvas.height / 2);
+
+      // Camada cinza para raspar
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#C0C0C0";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      let isDrawing = false;
+
+      function scratch(e) {
+        if (!isDrawing) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+        const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(x, y, 20, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      canvas.addEventListener("mousedown", () => isDrawing = true);
+      canvas.addEventListener("mouseup", () => isDrawing = false);
+      canvas.addEventListener("mousemove", scratch);
+      canvas.addEventListener("touchstart", () => isDrawing = true);
+      canvas.addEventListener("touchend", () => isDrawing = false);
+      canvas.addEventListener("touchmove", scratch);
+
+      // Marca como raspado na primeira tentativa
+      canvas.addEventListener("mousedown", () => {
+        localStorage.setItem("alreadyScratched", "true");
+        document.getElementById("result").innerText = prizeText;
+      }, {once: true});
+
+      canvas.addEventListener("touchstart", () => {
+        localStorage.setItem("alreadyScratched", "true");
+        document.getElementById("result").innerText = prizeText;
+      }, {once: true});
+    }
+  </script>
+</body>
+</html>
